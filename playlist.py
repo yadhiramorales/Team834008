@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import messagebox, simpledialog
+from tkinter import messagebox, simpledialog, filedialog
 import json
 import os
 
@@ -21,6 +21,17 @@ def load_playlists():
             playlists = json.load(file)
     except FileNotFoundError:
         playlists = {}
+
+    # Convert older songs (stored as plain file paths) into song records
+    for name, songs in playlists.items():
+        for i, song in enumerate(songs):
+            if isinstance(song, str):
+                songs[i] = {
+                    "path": song,
+                    "title": os.path.splitext(os.path.basename(song))[0],
+                    "artist": "",
+                    "description": ""
+                }
 
 
 def open_playlist(root, main_frame):
@@ -168,7 +179,181 @@ def open_playlist(root, main_frame):
             save_playlists()
             show_playlists()
 
-    # Show selected playlist details 
+    # Delete song
+    def delete_song(name, index):
+        confirm = messagebox.askyesno(
+            "Delete Song",
+            "Are you sure you want to delete this song?",
+            parent=root
+        )
+
+        if confirm:
+            del playlists[name][index]
+            save_playlists()
+            show_detail(name)
+
+    # Add or edit song form
+    def show_song_form(name, index=None):
+        for widget in playlist_frame.winfo_children():
+            widget.destroy()
+
+        editing = index is not None
+        existing = playlists[name][index] if editing else {
+            "path": "",
+            "title": "",
+            "artist": "",
+            "description": ""
+        }
+
+        selected_file = tk.StringVar(value=existing["path"])
+
+        def choose_file():
+            path = filedialog.askopenfilename(
+                parent=root,
+                title="Choose an MP4 or MP3 file",
+                filetypes=[("Audio/Video", "*.mp3 *.mp4"), ("All files", "*.*")]
+            )
+            if path:
+                selected_file.set(path)
+                file_label.config(text=os.path.basename(path))
+
+        def save_song():
+            path = selected_file.get()
+            title_text = title_entry.get().strip()
+            artist_text = artist_entry.get().strip()
+            description_text = description_entry.get("1.0", "end").strip()
+
+            if not path:
+                messagebox.showwarning("Warning", "Please choose an mp4 or mp3 file.", parent=root)
+                return
+            if title_text == "":
+                messagebox.showwarning("Warning", "Please enter a song title.", parent=root)
+                return
+
+            song = {
+                "path": path,
+                "title": title_text,
+                "artist": artist_text,
+                "description": description_text
+            }
+
+            if editing:
+                playlists[name][index] = song
+                save_playlists()
+                show_song_detail(name, index)
+            else:
+                playlists[name].append(song)
+                save_playlists()
+                show_detail(name)
+
+        # Top bar
+        top_bar = tk.Frame(playlist_frame)
+        top_bar.pack(fill="x", padx=10, pady=10)
+
+        cancel_button = tk.Button(
+            top_bar,
+            text="Cancel",
+            command=(lambda: show_song_detail(name, index)) if editing else (lambda: show_detail(name))
+        )
+        cancel_button.pack(side="left")
+
+        save_button = tk.Button(
+            top_bar,
+            text="Save" if editing else "Add",
+            command=save_song
+        )
+        save_button.pack(side="right")
+
+        # Title
+        tk.Label(
+            playlist_frame,
+            text="Edit Song" if editing else "Add Song",
+            font=("Arial", 18, "bold")
+        ).pack(pady=15)
+
+        # Form
+        form = tk.Frame(playlist_frame)
+        form.pack(padx=20, pady=10, fill="x")
+
+        tk.Label(form, text="add mp4/mp3").grid(row=0, column=0, sticky="w", pady=5)
+        file_frame = tk.Frame(form)
+        file_frame.grid(row=0, column=1, sticky="w", pady=5)
+        tk.Button(file_frame, text="Browse...", command=choose_file).pack(side="left")
+        file_label = tk.Label(
+            file_frame,
+            text=os.path.basename(existing["path"]) if existing["path"] else "No file chosen"
+        )
+        file_label.pack(side="left", padx=10)
+
+        tk.Label(form, text="song title").grid(row=1, column=0, sticky="w", pady=5)
+        title_entry = tk.Entry(form, width=50)
+        title_entry.insert(0, existing["title"])
+        title_entry.grid(row=1, column=1, sticky="w", pady=5)
+
+        tk.Label(form, text="artist").grid(row=2, column=0, sticky="w", pady=5)
+        artist_entry = tk.Entry(form, width=50)
+        artist_entry.insert(0, existing["artist"])
+        artist_entry.grid(row=2, column=1, sticky="w", pady=5)
+
+        tk.Label(form, text="description").grid(row=3, column=0, sticky="nw", pady=5)
+        description_entry = tk.Text(form, width=50, height=5)
+        description_entry.insert("1.0", existing["description"])
+        description_entry.grid(row=3, column=1, sticky="w", pady=5)
+
+    # Show selected song details
+    def show_song_detail(name, index):
+        for widget in playlist_frame.winfo_children():
+            widget.destroy()
+
+        song = playlists[name][index]
+
+        # Top bar
+        top_bar = tk.Frame(playlist_frame)
+        top_bar.pack(fill="x", padx=10, pady=10)
+
+        back_button = tk.Button(
+            top_bar,
+            text="Back",
+            command=lambda: show_detail(name)
+        )
+        back_button.pack(side="left")
+
+        delete_button = tk.Button(
+            top_bar,
+            text="Delete",
+            command=lambda: delete_song(name, index)
+        )
+        delete_button.pack(side="right")
+
+        edit_button = tk.Button(
+            top_bar,
+            text="Edit",
+            command=lambda: show_song_form(name, index)
+        )
+        edit_button.pack(side="right", padx=5)
+
+        # Song title
+        title = tk.Label(
+            playlist_frame,
+            text=song["title"],
+            font=("Arial", 18, "bold")
+        )
+        title.pack(pady=15)
+
+        info = tk.Frame(playlist_frame)
+        info.pack(padx=20, pady=10, fill="x")
+
+        tk.Label(info, text="Artist: " + (song["artist"] or "-")).pack(anchor="w", pady=5)
+        tk.Label(info, text="File: " + os.path.basename(song["path"])).pack(anchor="w", pady=5)
+        tk.Label(info, text="Description:").pack(anchor="w", pady=5)
+        tk.Label(
+            info,
+            text=song["description"] or "-",
+            wraplength=800,
+            justify="left"
+        ).pack(anchor="w", padx=10)
+
+    # Show selected playlist details
     def show_detail(name):
         for widget in playlist_frame.winfo_children():
             widget.destroy()
@@ -198,6 +383,13 @@ def open_playlist(root, main_frame):
         )
         rename_button.pack(side="right", padx=5)
 
+        add_song_button = tk.Button(
+            top_bar,
+            text="Add Song",
+            command=lambda: show_song_form(name)
+        )
+        add_song_button.pack(side="right", padx=5)
+
         # Playlist title
         title = tk.Label(
             playlist_frame,
@@ -208,7 +400,7 @@ def open_playlist(root, main_frame):
 
         # Display songs
         if playlists[name]:
-            for song in playlists[name]:
+            for i, song in enumerate(playlists[name]):
                 song_frame = tk.Frame(playlist_frame)
                 song_frame.pack(fill="x", padx=20, pady=5)
 
@@ -222,11 +414,12 @@ def open_playlist(root, main_frame):
                 )
                 cover.pack(side="left", padx=10)
 
-                song_label = tk.Label(
+                song_button = tk.Button(
                     song_frame,
-                    text=os.path.basename(song)
+                    text=song["title"],
+                    command=lambda i=i: show_song_detail(name, i)
                 )
-                song_label.pack(side="left")
+                song_button.pack(side="left")
         else:
             label = tk.Label(
                 playlist_frame,
