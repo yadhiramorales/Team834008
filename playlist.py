@@ -302,7 +302,7 @@ def open_playlist(root, main_frame):
         description_entry.grid(row=3, column=1, sticky="w", pady=5)
 
     # Show selected song details
-    def show_song_detail(name, index):
+    def show_song_detail(name, index, autoplay=False):
         for widget in playlist_frame.winfo_children():
             widget.destroy()
 
@@ -378,9 +378,29 @@ def open_playlist(root, main_frame):
             player.stop()
             status.config(text="Stopped")
 
+                # Skip to the previous / next song in this playlist and start playing it
+        def skip_song(step):
+            show_song_detail(name, index + step, autoplay=True)
+
+        prev_button = tk.Button(controls, text="Previous", command=lambda: skip_song(-1))
+        prev_button.pack(side="left", padx=5)
+
         tk.Button(controls, text="Play", command=play_song).pack(side="left", padx=5)
         tk.Button(controls, text="Pause / Resume", command=pause_song).pack(side="left", padx=5)
         tk.Button(controls, text="Stop", command=stop_song).pack(side="left", padx=5)
+
+        next_button = tk.Button(controls, text="Next", command=lambda: skip_song(1))
+        next_button.pack(side="left", padx=5)
+
+        # No previous song on the first one, no next song on the last one
+        if index == 0:
+            prev_button.config(state="disabled")
+        if index == len(playlists[name]) - 1:
+            next_button.config(state="disabled")
+
+        # When we got here by skipping, start the song right away
+        if autoplay:
+            play_song()
 
     # Show selected playlist details
     def show_detail(name):
