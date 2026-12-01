@@ -447,10 +447,50 @@ def open_playlist(root, main_frame):
         )
         title.pack(pady=15)
 
-        # Display songs
-        if playlists[name]:
-            for i, song in enumerate(playlists[name]):
-                song_frame = tk.Frame(playlist_frame)
+          # Search + sort controls
+        controls = tk.Frame(playlist_frame)
+        controls.pack(fill="x", padx=20, pady=5)
+
+        tk.Label(controls, text="Search:").pack(side="left")
+        search_text = tk.StringVar()
+        tk.Entry(controls, textvariable=search_text, width=30).pack(side="left", padx=5)
+
+        tk.Label(controls, text="Sort by:").pack(side="left", padx=(20, 0))
+        sort_choice = tk.StringVar(value="Date added")
+        tk.OptionMenu(controls, sort_choice, "Date added", "Title", "Artist").pack(side="left", padx=5)
+
+        # Songs go in their own frame so we can redraw just the list
+        song_list = tk.Frame(playlist_frame)
+        song_list.pack(fill="both", expand=True)
+
+        def refresh_songs(*args):
+            for widget in song_list.winfo_children():
+                widget.destroy()
+
+            # Keep each song's original index so the detail page still opens the right one
+            songs = list(enumerate(playlists[name]))
+
+            # Search: keep songs whose title or artist contains the text
+            text = search_text.get().strip().lower()
+            if text:
+                songs = [
+                    (i, song) for i, song in songs
+                    if text in song["title"].lower() or text in song["artist"].lower()
+                ]
+
+            # Sort
+            if sort_choice.get() == "Title":
+                songs.sort(key=lambda pair: pair[1]["title"].lower())
+            elif sort_choice.get() == "Artist":
+                songs.sort(key=lambda pair: pair[1]["artist"].lower())
+
+            if not songs:
+                message = "No matches" if playlists[name] else "No songs yet"
+                tk.Label(song_list, text=message).pack(pady=20)
+                return
+
+            for i, song in songs:
+                song_frame = tk.Frame(song_list)
                 song_frame.pack(fill="x", padx=20, pady=5)
 
                 # Album cover placeholder (Can be updated to display an image later. Not sure yet)
@@ -463,18 +503,23 @@ def open_playlist(root, main_frame):
                 )
                 cover.pack(side="left", padx=10)
 
+                label = song["title"]
+                if song["artist"]:
+                    label += " — " + song["artist"]
+
                 song_button = tk.Button(
                     song_frame,
-                    text=song["title"],
+                    text=label,
                     command=lambda i=i: show_song_detail(name, i)
                 )
                 song_button.pack(side="left")
-        else:
-            label = tk.Label(
-                playlist_frame,
-                text="No songs yet"
-            )
-            label.pack(pady=20)
+
+        # Redraw the list whenever the search text or sort choice changes
+        search_text.trace_add("write", refresh_songs)
+        sort_choice.trace_add("write", refresh_songs)
+        refresh_songs()
+
+
 
     # Display playlist page
     show_playlists()
