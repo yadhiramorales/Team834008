@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import messagebox, simpledialog, filedialog
 import json
 import os
+import player
 
 playlists = {}
 
@@ -352,6 +353,34 @@ def open_playlist(root, main_frame):
             wraplength=800,
             justify="left"
         ).pack(anchor="w", padx=10)
+
+                # Playback controls
+        controls = tk.Frame(playlist_frame)
+        controls.pack(pady=20)
+
+        status = tk.Label(playlist_frame, text="")
+        status.pack()
+
+        def play_song():
+            try:
+                player.play(song["path"])
+                status.config(text="Playing: " + song["title"])
+            except Exception as error:
+                messagebox.showerror("Can't play song", str(error), parent=root)
+
+        def pause_song():
+            if player.toggle_pause():
+                status.config(text="Paused")
+            elif player.current_path:
+                status.config(text="Playing: " + song["title"])
+
+        def stop_song():
+            player.stop()
+            status.config(text="Stopped")
+
+        tk.Button(controls, text="Play", command=play_song).pack(side="left", padx=5)
+        tk.Button(controls, text="Pause / Resume", command=pause_song).pack(side="left", padx=5)
+        tk.Button(controls, text="Stop", command=stop_song).pack(side="left", padx=5)
 
     # Show selected playlist details
     def show_detail(name):
