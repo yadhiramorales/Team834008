@@ -1,0 +1,438 @@
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox
+import json
+import os
+from mutagen import File
+import player
+
+
+# Library data
+LIBRARY_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "library.json"
+)
+
+songs = []
+
+
+# Save music library
+def save_library():
+    with open(LIBRARY_FILE, "w", encoding="utf-8") as file:
+        json.dump(songs, file, indent=4, ensure_ascii=False)
+
+
+# Load music library
+def load_library():
+    global songs
+
+    try:
+        with open(LIBRARY_FILE, "r", encoding="utf-8") as file:
+            songs = json.load(file)
+
+    except FileNotFoundError:
+        songs = []
+
+
+# Convert seconds to minutes and seconds
+def format_duration(seconds):
+    minutes = int(seconds) // 60
+    seconds = int(seconds) % 60
+
+    return f"{minutes}:{seconds:02d}"
+
+
+# Extract music metadata
+def get_music_info(path):
+    audio = File(path, easy=True)
+
+    if audio is None or audio.info is None:
+        raise ValueError("Unable to read music file.")
+
+    tags = audio.tags or {}
+
+    title = tags.get(
+        "title",
+        [os.path.splitext(os.path.basename(path))[0]]
+    )[0]
+
+    artist = tags.get("artist", ["Unknown Artist"])[0]
+    album = tags.get("album", ["Unknown Album"])[0]
+
+    duration = int(audio.info.length)
+
+    return {
+        "title": title,
+        "artist": artist,
+        "album": album,
+        "duration": duration,
+        "path": os.path.realpath(path)
+    }
+
+
+# Open Music Library page
+def open_library(root, main_frame):
+
+    load_library()
+
+    # Hide main page
+    main_frame.pack_forget()
+
+    # Create library page
+    library_frame = tk.Frame(root)
+    library_frame.pack(fill="both", expand=True)
+
+    # Top navigation bar
+    top_frame = tk.Frame(library_frame)
+    top_frame.pack(fill="x", padx=20, pady=10)
+
+    # Return to main page
+    def go_back():
+        library_frame.destroy()
+        main_frame.pack(fill="both", expand=True)
+
+    tk.Button(
+        top_frame,
+        text="Back",
+        command=go_back
+    ).pack(side="left")
+
+    # Page title
+    tk.Label(
+        library_frame,
+        text="Music Library",
+        font=("Arial", 24, "bold")
+    ).pack(pady=15)
+
+    # Search and sort controls
+    controls = tk.Frame(library_frame)
+    controls.pack(fill="x", padx=20, pady=10)
+
+    search_text = tk.StringVar()
+
+    tk.Label(
+        controls,
+        text="Search:"
+    ).pack(side="left")
+
+    tk.Entry(
+        controls,
+        textvariable=search_text,
+        width=30
+    ).pack(side="left", padx=5)
+
+    sort_choice = tk.StringVar(value="Date Added")
+
+    tk.Label(
+        controls,
+        text="Sort by:"
+    ).pack(side="left", padx=(20, 5))
+
+    tk.OptionMenu(
+        controls,
+        sort_choice,
+        "Date Added",
+        "Title",
+        "Artist",
+        "Album",
+        "Duration"
+    ).pack(side="left")
+
+    # Music table
+    table_frame = tk.Frame(library_frame)
+    table_frame.pack(
+        fill="both",
+        expand=True,
+        padx=20,
+        pady=10
+    )
+
+    columns = (
+        "Title",
+        "Artist",
+        "Album",
+        "Duration"
+    )
+
+    song_table = ttk.Treeview(
+        table_frame,
+        columns=columns,
+        show="headings",
+        selectmode="browse"
+    )
+
+    for column in columns:
+        song_table.heading(column, text=column)
+
+    song_table.column("Title", width=250)
+    song_table.column("Artist", width=180)
+    song_table.column("Album", width=180)
+    song_table.column("Duration", width=90, anchor="center")
+
+    song_table.pack(side="left", fill="both", expand=True)
+
+    # Scrollbar
+    scrollbar = ttk.Scrollbar(
+        table_frame,
+        orient="vertical",
+        command=song_table.yview
+    )
+
+    scrollbar.pack(side="right", fill="y")
+
+    song_table.configure(
+        yscrollcommand=scrollbar.set
+    )
+
+    # Status message
+    status = tk.Label(
+        library_frame,
+        text=""
+    )
+
+    status.pack(pady=5)
+
+    # Refresh the music table
+    def refresh_library(*args):
+
+        # Remove existing rows
+        for item in song_table.get_children():
+            song_table.delete(item)
+
+        # Keep original indices after searching and sorting
+        displayed_songs = list(enumerate(songs))
+
+        # Search songs
+        query = search_text.get().strip().lower()
+
+        if query:
+            displayed_songs = [
+                (i, song)
+                for i, song in displayed_songs
+                if query in song["title"].lower()
+                or query in song["artist"].lower()
+                or query in song["album"].lower()
+            ]
+
+        # Sort songs
+        choice = sort_choice.get()
+
+        if choice == "Title":
+            displayed_songs.sort(
+                key=lambda pair: pair[1]["title"].lower()
+            )
+
+        elif choice == "Artist":
+            displayed_songs.sort(
+                key=lambda pair: pair[1]["artist"].lower()
+            )
+
+        elif choice == "Album":
+            displayed_songs.sort(
+                key=lambda pair: pair[1]["album"].lower()
+            )
+
+        elif choice == "Duration":
+            displayed_songs.sort(
+                key=lambda pair: pair[1]["duration"]
+            )
+
+        # Display songs
+        for i, song in displayed_songs:
+
+            song_table.insert(
+                "",
+                "end",
+                iid=str(i),
+                values=(
+                    song["title"],
+                    song["artist"],
+                    song["album"],
+                    format_duration(song["duration"])
+                )
+            )
+
+        status.config(
+            text=f"{len(displayed_songs)} of {len(songs)} songs"
+        )
+
+    # Import music files
+    def add_music():
+
+        paths = filedialog.askopenfilenames(
+            title="Select Music Files",
+            filetypes=[
+                ("Audio Files", "*.mp3 *.wav *.ogg"),
+                ("MP3 Files", "*.mp3"),
+                ("WAV Files", "*.wav"),
+                ("OGG Files", "*.ogg")
+            ]
+        )
+
+        if not paths:
+            return
+
+        added = 0
+        duplicates = 0
+        failed = []
+
+        for path in paths:
+
+            path = os.path.realpath(path)
+
+            # Check supported file formats
+            if not path.lower().endswith(player.SUPPORTED):
+                failed.append(os.path.basename(path))
+                continue
+
+            # Prevent duplicate music files
+            if any(song["path"] == path for song in songs):
+                duplicates += 1
+                continue
+
+            try:
+                song = get_music_info(path)
+                songs.append(song)
+                added += 1
+
+            except Exception:
+                failed.append(os.path.basename(path))
+
+        save_library()
+        refresh_library()
+
+        message = (
+            f"Added: {added}\n"
+            f"Duplicates skipped: {duplicates}\n"
+            f"Failed: {len(failed)}"
+        )
+
+        if failed:
+            message += "\n\n" + "\n".join(failed)
+
+        messagebox.showinfo("Import Music", message)
+
+    # Get selected song index
+    def get_selected_index():
+
+        selected = song_table.selection()
+
+        if not selected:
+            messagebox.showwarning(
+                "Warning",
+                "Please select a song."
+            )
+            return None
+
+        return int(selected[0])
+
+    # Play selected music
+    def play_music(event=None):
+
+        index = get_selected_index()
+
+        if index is None:
+            return
+
+        song = songs[index]
+
+        try:
+            player.play(song["path"])
+
+            status.config(
+                text=f"Playing: {song['title']}"
+            )
+
+        except Exception as error:
+            messagebox.showerror(
+                "Playback Error",
+                str(error)
+            )
+
+    # Pause or resume music
+    def pause_music():
+
+        if player.current_path is None:
+            return
+
+        paused = player.toggle_pause()
+
+        if paused:
+            status.config(text="Paused")
+        else:
+            status.config(text="Playing")
+
+    # Stop music
+    def stop_music():
+        player.stop()
+        status.config(text="Stopped")
+
+    # Remove selected song from library
+    def delete_music():
+
+        index = get_selected_index()
+
+        if index is None:
+            return
+
+        song = songs[index]
+
+        confirmed = messagebox.askyesno(
+            "Delete Music",
+            f"Remove '{song['title']}' from the library?"
+        )
+
+        if confirmed:
+
+            if player.current_path == song["path"]:
+                player.stop()
+
+            songs.pop(index)
+
+            save_library()
+            refresh_library()
+
+    # Add Music button
+    tk.Button(
+        top_frame,
+        text="Add Music",
+        command=add_music
+    ).pack(side="right", padx=5)
+
+    # Delete Music button
+    tk.Button(
+        top_frame,
+        text="Delete Music",
+        command=delete_music
+    ).pack(side="right", padx=5)
+
+    # Playback controls
+    player_frame = tk.Frame(library_frame)
+    player_frame.pack(pady=15)
+
+    tk.Button(
+        player_frame,
+        text="Play",
+        command=play_music
+    ).pack(side="left", padx=5)
+
+    tk.Button(
+        player_frame,
+        text="Pause / Resume",
+        command=pause_music
+    ).pack(side="left", padx=5)
+
+    tk.Button(
+        player_frame,
+        text="Stop",
+        command=stop_music
+    ).pack(side="left", padx=5)
+
+    # Play music when double-clicking a song
+    song_table.bind("<Double-1>", play_music)
+
+    # Refresh when search or sort changes
+    search_text.trace_add("write", refresh_library)
+    sort_choice.trace_add("write", refresh_library)
+
+    # Display saved music
+    refresh_library()

@@ -1,5 +1,6 @@
 import tkinter as tk
 from playlist import open_playlist
+from library import open_library
 
 BOX_W = 200   # placeholder box width (px)
 BOX_H = 200   # placeholder box height (px)
@@ -23,6 +24,14 @@ button = tk.Button(
     command=lambda: open_playlist(root, main_frame)
 )
 button.pack(pady=20)
+
+# Button to open the music library page
+library_button = tk.Button(
+    main_frame,
+    text="Music Library",
+    command=lambda: open_library(root, main_frame)
+)
+library_button.pack(pady=5)
 
 # home content suggestions on left and favorites on the right
 content = tk.Frame(main_frame)
