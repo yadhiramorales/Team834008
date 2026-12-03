@@ -363,7 +363,7 @@ def open_playlist(root, main_frame):
 
         def play_song():
             try:
-                player.play(song["path"])
+                player.play(song["path"], song, playlists[name], index)
                 status.config(text="Playing: " + song["title"])
             except Exception as error:
                 messagebox.showerror("Can't play song", str(error), parent=root)

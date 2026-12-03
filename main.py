@@ -1,6 +1,7 @@
 import tkinter as tk
 from playlist import open_playlist
 from library import open_library
+from player_bar import create_player_bar
 
 BOX_W = 200   # placeholder box width (px)
 BOX_H = 200   # placeholder box height (px)
@@ -9,6 +10,8 @@ BOX_PAD = 20  # space between boxes
 root = tk.Tk()
 root.title("Music Player")
 root.geometry("1100x750")
+
+create_player_bar(root)
 
 main_frame = tk.Frame(root)
 main_frame.pack(fill="both", expand=True)

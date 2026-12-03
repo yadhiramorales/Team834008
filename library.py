@@ -336,7 +336,7 @@ def open_library(root, main_frame):
         song = songs[index]
 
         try:
-            player.play(song["path"])
+            player.play(song["path"], song, songs, index)
 
             status.config(
                 text=f"Playing: {song['title']}"
