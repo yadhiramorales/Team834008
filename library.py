@@ -70,16 +70,18 @@ def get_music_info(path):
 
 
 # Open Music Library page
-def open_library(root, main_frame):
+def open_library(root, main_frame, show_home):
 
     load_library()
 
-    # Hide main page
-    main_frame.pack_forget()
+    for widget in main_frame.winfo_children():
+        widget.destroy()
 
-    # Create library page
-    library_frame = tk.Frame(root)
-    library_frame.pack(fill="both", expand=True)
+    library_frame = tk.Frame(main_frame, bg="white")
+    library_frame.grid(row=0, column=0, sticky="nsew")
+
+    main_frame.grid_rowconfigure(0, weight=1)
+    main_frame.grid_columnconfigure(0, weight=1)
 
     # Top navigation bar
     top_frame = tk.Frame(library_frame)
@@ -87,8 +89,7 @@ def open_library(root, main_frame):
 
     # Return to main page
     def go_back():
-        library_frame.destroy()
-        main_frame.pack(fill="both", expand=True)
+        show_home()
 
     tk.Button(
         top_frame,
