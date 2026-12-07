@@ -35,17 +35,20 @@ def load_playlists():
                 }
 
 
-def open_playlist(root, main_frame):
+def open_playlist(root, main_frame, show_home):
     load_playlists()
-    main_frame.pack_forget()
+    for widget in main_frame.winfo_children():
+        widget.destroy()
 
-    playlist_frame = tk.Frame(root)
-    playlist_frame.pack(fill="both", expand=True)
+    playlist_frame = tk.Frame(main_frame, bg="white")
+    playlist_frame.grid(row=0, column=0, sticky="nsew")
+
+    main_frame.grid_rowconfigure(0, weight=1)
+    main_frame.grid_columnconfigure(0, weight=1)
 
     # Back to main page
     def go_back():
-        playlist_frame.destroy()
-        main_frame.pack(fill="both", expand=True)
+        show_home()
 
     # Create playlist
     def create_playlist():

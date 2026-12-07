@@ -1,80 +1,236 @@
 import tkinter as tk
+from tkinter import ttk
+
 from playlist import open_playlist
 from library import open_library
 
-BOX_W = 200   # placeholder box width (px)
-BOX_H = 200   # placeholder box height (px)
-BOX_PAD = 20  # space between boxes
+
+class MusicApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Music App")
+        self.root.geometry("1100x750")
+        self.root.minsize(800, 600)
+
+        self.setup_styles()
+        self.build_layout()
+
+    def setup_styles(self):
+        style = ttk.Style()
+        style.theme_use("clam")
+
+        style.configure(
+            "Sidebar.TFrame",
+            background="#0b2f05"
+        )
+
+        style.configure(
+            "Main.TFrame",
+            background="#f1ffec"
+        )
+        # TODO: maybe change font later
+        style.configure(
+            "Title.TLabel",
+            background="#f1ffec",
+            foreground="#0b2f05",
+            font=("Arial", 26, "bold") 
+        )
+
+        style.configure(
+            "SidebarButton.TButton",
+            background="#0b2f05",
+            foreground="white",
+            font=("Arial", 12),
+            padding=12,
+            borderwidth=0
+        )
+
+        style.configure(
+            "Card.TFrame",
+            background="white",
+            relief="flat"
+        )
+
+        style.configure(
+            "CardTitle.TLabel",
+            background="white",
+            foreground="#0b2f05",
+            font=("Arial", 13, "bold")
+        )
+
+    def build_layout(self):
+        self.root.columnconfigure(0, weight=0)
+        self.root.columnconfigure(1, weight=1)
+        self.root.rowconfigure(0, weight=1)
+
+        # Sidebar
+        sidebar = ttk.Frame(self.root, style="Sidebar.TFrame", width=220)
+        sidebar.grid(row=0, column=0, sticky="nsew")
+        sidebar.grid_propagate(False)
+
+        app_name = tk.Label(
+            sidebar,
+            text="♪ [Music App Name]", #TODO: rename to actual app name
+            bg="#0b2f05",
+            fg="white",
+            font=("Arial", 20, "bold") #TODO: also change font style
+        )
+        app_name.pack(pady=(35, 45))
+
+        ttk.Button(
+            sidebar,
+            text="⌂  Home",
+            style="SidebarButton.TButton",
+            command=self.show_home
+        ).pack(fill="x", padx=20, pady=5)
+
+        ttk.Button(
+            sidebar,
+            text="♫  Playlist",
+            style="SidebarButton.TButton",
+            command=lambda: open_playlist(
+                self.root,
+                self.main_area,
+                self.show_home
+            )
+        ).pack(fill="x", padx=20, pady=5)
+
+        ttk.Button(
+            sidebar,
+            text="▣  Music Library",
+            style="SidebarButton.TButton",
+            command=lambda: open_library(
+                self.root,
+                self.main_area,
+                self.show_home
+            )
+        ).pack(fill="x", padx=20, pady=5)
+
+        # Main area
+        self.main_area = ttk.Frame(self.root, style="Main.TFrame")
+        self.main_area.grid(row=0, column=1, sticky="nsew")
+        self.main_area.columnconfigure(0, weight=1)
+        self.main_area.rowconfigure(1, weight=1)
+
+        self.show_home()
+
+    def show_home(self):
+        for widget in self.main_area.winfo_children():
+            widget.destroy()
+
+        # Header
+        header = ttk.Frame(self.main_area, style="Main.TFrame")
+        header.grid(row=0, column=0, sticky="ew", padx=35, pady=(30, 20))
+
+        ttk.Label(
+            header,
+            text="Welcome back!",
+            style="Title.TLabel"
+        ).pack(anchor="w")
+
+        # Content
+        content = ttk.Frame(self.main_area, style="Main.TFrame")
+        content.grid(row=1, column=0, sticky="nsew", padx=35, pady=10)
+
+        content.columnconfigure(0, weight=3)
+        content.columnconfigure(1, weight=2)
+        content.rowconfigure(1, weight=1)
+
+        ttk.Label(
+            content,
+            text="Suggestions",
+            style="Title.TLabel",
+            font=("Arial", 18, "bold")
+        ).grid(row=0, column=0, sticky="w", pady=(0, 15))
+
+        ttk.Label(
+            content,
+            text="Favorites",
+            style="Title.TLabel",
+            font=("Arial", 18, "bold")
+        ).grid(row=0, column=1, sticky="w", padx=(30, 0), pady=(0, 15))
+
+        # Suggestions section
+        suggestions = ttk.Frame(content, style="Main.TFrame")
+        suggestions.grid(row=1, column=0, sticky="nsew")
+
+        for column in range(2):
+            suggestions.columnconfigure(column, weight=1)
+
+        for row in range(3):
+            suggestions.rowconfigure(row, weight=1)
+
+        for row in range(3):
+            for column in range(2):
+                number = row * 2 + column + 1
+                self.make_card(
+                    suggestions,
+                    f"Suggestion {number}",
+                    row,
+                    column
+                )
+
+        # Favorites section
+        favorites = ttk.Frame(content, style="Main.TFrame")
+        favorites.grid(
+            row=1,
+            column=1,
+            sticky="nsew",
+            padx=(30, 0)
+        )
+
+        favorites.rowconfigure((0, 1, 2), weight=1)
+
+        for row in range(3):
+            self.make_card(
+                favorites,
+                f"Favorite {row + 1}",
+                row,
+                0
+            )
+
+    def make_card(self, parent, title, row, column):
+        card = ttk.Frame(parent, style="Card.TFrame")
+        card.grid(
+            row=row,
+            column=column,
+            sticky="nsew",
+            padx=8,
+            pady=8
+        )
+
+        card.columnconfigure(0, weight=1)
+        card.rowconfigure(1, weight=1)
+
+        # Placeholder for album art
+        album_art = tk.Label(
+            card,
+            text="♪",
+            bg="#ffffff",
+            fg="#89e8da",
+            font=("Arial", 36, "bold")
+        )
+        album_art.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+            padx=12,
+            pady=(12, 8)
+        )
+
+        ttk.Label(
+            card,
+            text=title,
+            style="CardTitle.TLabel"
+        ).grid(
+            row=1,
+            column=0,
+            sticky="sw",
+            padx=12,
+            pady=(0, 12)
+        )
+
 
 root = tk.Tk()
-root.title("Music Player")
-root.geometry("1100x750")
-
-main_frame = tk.Frame(root)
-main_frame.pack(fill="both", expand=True)
-
-# welcome text
-label = tk.Label(main_frame, text="Welcome to (insert creative app name)!")
-label.pack(pady=5)
-
-# Button to open the playlist page
-button = tk.Button(
-    main_frame,
-    text="Playlist",
-    command=lambda: open_playlist(root, main_frame)
-)
-button.pack(pady=20)
-
-# Button to open the music library page
-library_button = tk.Button(
-    main_frame,
-    text="Music Library",
-    command=lambda: open_library(root, main_frame)
-)
-library_button.pack(pady=5)
-
-# home content suggestions on left and favorites on the right
-content = tk.Frame(main_frame)
-content.pack(fill="both", expand=True)
-
-# suggestions 2 x 3
-suggestions_frame = tk.Frame(content)
-suggestions_frame.grid(row=0, column=0, sticky="nsew")
-
-# vertical divider
-divider = tk.Frame(content, width=2, bg="grey")
-divider.grid(row=0, column=1, sticky="ns", pady=20)
-
-# favorites column 1 x 3
-favorites_frame = tk.Frame(content)
-favorites_frame.grid(row=0, column=2, sticky="nsew")
-
-
-content.grid_columnconfigure(0, weight=3)
-content.grid_columnconfigure(1, weight=0)
-content.grid_columnconfigure(2, weight=1)
-content.grid_rowconfigure(0, weight=1)
-
-
-def make_box(parent, text, row, col):
-    #this makes a fixed-size placeholder box at the given grid position
-    box = tk.Frame(parent, width=BOX_W, height=BOX_H, bg="white",
-                   highlightbackground="gray", highlightthickness=1)
-    box.grid_propagate(False)
-    box.grid(row=row, column=col, padx=BOX_PAD // 2, pady=BOX_PAD // 2)
-
-    tk.Label(box, text=text, bg="white").place(relx=0.5, rely=0.5, anchor="center")
-    return box
-
-
-# Suggestions: 2 columns x 3 rows
-for row in range(3):
-    for col in range(2):
-        n = row * 2 + col + 1
-        make_box(suggestions_frame, f"Suggestion {n}", row, col)
-
-# Favorites: 1 column x 3 rows
-for row in range(3):
-    make_box(favorites_frame, f"Favorite {row + 1}", row, 0)
-
+app = MusicApp(root)
 root.mainloop()
