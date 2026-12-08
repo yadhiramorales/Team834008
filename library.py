@@ -151,7 +151,8 @@ def open_library(root, main_frame, show_home):
         "Title",
         "Artist",
         "Album",
-        "Duration"
+        "Duration",
+        "Favorite"
     )
 
     song_table = ttk.Treeview(
@@ -168,6 +169,7 @@ def open_library(root, main_frame, show_home):
     song_table.column("Artist", width=180)
     song_table.column("Album", width=180)
     song_table.column("Duration", width=90, anchor="center")
+    song_table.column("Favorite", width=80, anchor="center")
 
     song_table.pack(side="left", fill="both", expand=True)
 
@@ -248,7 +250,8 @@ def open_library(root, main_frame, show_home):
                     song["title"],
                     song["artist"],
                     song["album"],
-                    format_duration(song["duration"])
+                    format_duration(song["duration"]),
+                    "★" if song.get("favorite") else ""
                 )
             )
 
@@ -392,6 +395,21 @@ def open_library(root, main_frame, show_home):
             save_library()
             refresh_library()
 
+    # Toggle favorite on the selected song
+    def toggle_favorite():
+
+        index = get_selected_index()
+
+        if index is None:
+            return
+
+        songs[index]["favorite"] = not songs[index].get("favorite", False)
+
+        save_library()
+        refresh_library()
+        if song_table.exists(str(index)):
+            song_table.selection_set(str(index))
+
     # Add Music button
     tk.Button(
         top_frame,
@@ -426,6 +444,12 @@ def open_library(root, main_frame, show_home):
         player_frame,
         text="Stop",
         command=stop_music
+    ).pack(side="left", padx=5)
+
+    tk.Button(
+        player_frame,
+        text="Favorite",
+        command=toggle_favorite
     ).pack(side="left", padx=5)
 
     # Play music when double-clicking a song
