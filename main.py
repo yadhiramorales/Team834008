@@ -33,7 +33,7 @@ class MusicApp:
             "Title.TLabel",
             background="#f1ffec",
             foreground="#0b2f05",
-            font=("Arial", 26, "bold") 
+            font=("Arial", 26, "bold")
         )
 
         style.configure(
@@ -70,10 +70,10 @@ class MusicApp:
 
         app_name = tk.Label(
             sidebar,
-            text="♪ [Music App Name]", #TODO: rename to actual app name
+            text="♪ [Music App Name]",  # TODO: rename to actual app name
             bg="#0b2f05",
             fg="white",
-            font=("Arial", 20, "bold") #TODO: also change font style
+            font=("Arial", 20, "bold")  # TODO: also change font style
         )
         app_name.pack(pady=(35, 45))
 
@@ -141,21 +141,21 @@ class MusicApp:
             text="Suggestions",
             style="Title.TLabel",
             font=("Arial", 18, "bold")
-        ).grid(row=0, column=0, sticky="w", pady=(0, 15))
+        ).grid(row=0, column=0, sticky="w", padx=(40, 0), pady=(0, 15))
 
         ttk.Label(
             content,
             text="Favorites",
             style="Title.TLabel",
             font=("Arial", 18, "bold")
-        ).grid(row=0, column=1, sticky="w", padx=(30, 0), pady=(0, 15))
+        ).grid(row=0, column=1, sticky="w", padx=(80, 0), pady=(0, 15))
 
         # Suggestions section
         suggestions = ttk.Frame(content, style="Main.TFrame")
-        suggestions.grid(row=1, column=0, sticky="nsew")
+        suggestions.grid(row=1, column=0, sticky="nsew", padx=(40, 0))
 
         for column in range(2):
-            suggestions.columnconfigure(column, weight=1)
+            suggestions.columnconfigure(column, weight=1, uniform="cards")
 
         for row in range(3):
             suggestions.rowconfigure(row, weight=1)
@@ -167,7 +167,8 @@ class MusicApp:
                     suggestions,
                     f"Suggestion {number}",
                     row,
-                    column
+                    column,
+                    padding=14
                 )
 
         # Favorites section
@@ -176,7 +177,7 @@ class MusicApp:
             row=1,
             column=1,
             sticky="nsew",
-            padx=(30, 0)
+            padx=(80, 0)
         )
 
         favorites.rowconfigure((0, 1, 2), weight=1)
@@ -186,17 +187,18 @@ class MusicApp:
                 favorites,
                 f"Favorite {row + 1}",
                 row,
-                0
+                0,
+                padding=14
             )
 
-    def make_card(self, parent, title, row, column):
+    def make_card(self, parent, title, row, column, padding=8):
         card = ttk.Frame(parent, style="Card.TFrame")
         card.grid(
             row=row,
             column=column,
             sticky="nsew",
-            padx=8,
-            pady=8
+            padx=padding,
+            pady=padding
         )
 
         card.columnconfigure(0, weight=1)
