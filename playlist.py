@@ -40,7 +40,7 @@ def open_playlist(root, main_frame, show_home):
     for widget in main_frame.winfo_children():
         widget.destroy()
 
-    playlist_frame = tk.Frame(main_frame, bg="white")
+    playlist_frame = tk.Frame(main_frame, bg="#f1ffec")
     playlist_frame.grid(row=0, column=0, sticky="nsew")
 
     main_frame.grid_rowconfigure(0, weight=1)
@@ -86,7 +86,7 @@ def open_playlist(root, main_frame, show_home):
             widget.destroy()
 
         # Top bar
-        top_bar = tk.Frame(playlist_frame)
+        top_bar = tk.Frame(playlist_frame, bg="#f1ffec")
         top_bar.pack(fill="x", padx=10, pady=10)
 
         back_button = tk.Button(
@@ -107,7 +107,9 @@ def open_playlist(root, main_frame, show_home):
         title = tk.Label(
             playlist_frame,
             text="My Playlists",
-            font=("Arial", 18, "bold")
+            font=("Arial", 18, "bold"),
+            bg="#f1ffec",
+            fg="#0b2f05"
         )
         title.pack(pady=20)
 
@@ -251,7 +253,7 @@ def open_playlist(root, main_frame, show_home):
                 show_detail(name)
 
         # Top bar
-        top_bar = tk.Frame(playlist_frame)
+        top_bar = tk.Frame(playlist_frame, bg="#f1ffec")
         top_bar.pack(fill="x", padx=10, pady=10)
 
         cancel_button = tk.Button(
@@ -272,11 +274,13 @@ def open_playlist(root, main_frame, show_home):
         tk.Label(
             playlist_frame,
             text="Edit Song" if editing else "Add Song",
-            font=("Arial", 18, "bold")
+            font=("Arial", 18, "bold"),
+            bg="#f1ffec",
+            fg="#0b2f05"
         ).pack(pady=15)
 
         # Form
-        form = tk.Frame(playlist_frame)
+        form = tk.Frame(playlist_frame, bg="#ffffff")
         form.pack(padx=20, pady=10, fill="x")
 
         tk.Label(form, text="add mp4/mp3").grid(row=0, column=0, sticky="w", pady=5)
@@ -312,7 +316,7 @@ def open_playlist(root, main_frame, show_home):
         song = playlists[name][index]
 
         # Top bar
-        top_bar = tk.Frame(playlist_frame)
+        top_bar = tk.Frame(playlist_frame, bg="#f1ffec")
         top_bar.pack(fill="x", padx=10, pady=10)
 
         back_button = tk.Button(
@@ -340,11 +344,13 @@ def open_playlist(root, main_frame, show_home):
         title = tk.Label(
             playlist_frame,
             text=song["title"],
-            font=("Arial", 18, "bold")
+            font=("Arial", 18, "bold"),
+            bg="#f1ffec",
+            fg="#0b2f05"
         )
         title.pack(pady=15)
 
-        info = tk.Frame(playlist_frame)
+        info = tk.Frame(playlist_frame, bg="#ffffff")
         info.pack(padx=20, pady=10, fill="x")
 
         tk.Label(info, text="Artist: " + (song["artist"] or "-")).pack(anchor="w", pady=5)
@@ -358,10 +364,10 @@ def open_playlist(root, main_frame, show_home):
         ).pack(anchor="w", padx=10)
 
                 # Playback controls
-        controls = tk.Frame(playlist_frame)
+        controls = tk.Frame(playlist_frame, bg="#f1ffec")
         controls.pack(pady=20)
 
-        status = tk.Label(playlist_frame, text="")
+        status = tk.Label(playlist_frame, text="", bg="#f1ffec", fg="#61705f")
         status.pack()
 
         def play_song():
@@ -411,7 +417,7 @@ def open_playlist(root, main_frame, show_home):
             widget.destroy()
 
         # Top bar
-        top_bar = tk.Frame(playlist_frame)
+        top_bar = tk.Frame(playlist_frame, bg="#f1ffec")
         top_bar.pack(fill="x", padx=10, pady=10)
 
         back_button = tk.Button(
@@ -446,12 +452,14 @@ def open_playlist(root, main_frame, show_home):
         title = tk.Label(
             playlist_frame,
             text=name,
-            font=("Arial", 18, "bold")
+            font=("Arial", 18, "bold"),
+            bg="#f1ffec",
+            fg="#0b2f05"
         )
         title.pack(pady=15)
 
           # Search + sort controls
-        controls = tk.Frame(playlist_frame)
+        controls = tk.Frame(playlist_frame, bg="#f1ffec")
         controls.pack(fill="x", padx=20, pady=5)
 
         tk.Label(controls, text="Search:").pack(side="left")
@@ -463,7 +471,7 @@ def open_playlist(root, main_frame, show_home):
         tk.OptionMenu(controls, sort_choice, "Date added", "Title", "Artist").pack(side="left", padx=5)
 
         # Songs go in their own frame so we can redraw just the list
-        song_list = tk.Frame(playlist_frame)
+        song_list = tk.Frame(playlist_frame, bg="#f1ffec")
         song_list.pack(fill="both", expand=True)
 
         def refresh_songs(*args):
@@ -493,7 +501,7 @@ def open_playlist(root, main_frame, show_home):
                 return
 
             for i, song in songs:
-                song_frame = tk.Frame(song_list)
+                song_frame = tk.Frame(song_list, bg="#ffffff")
                 song_frame.pack(fill="x", padx=20, pady=5)
 
                 # Album cover placeholder (Can be updated to display an image later. Not sure yet)
@@ -502,7 +510,10 @@ def open_playlist(root, main_frame, show_home):
                     text="♪",
                     width=5,
                     height=2,
-                    relief="solid"
+                    relief="flat",
+                    bg="#e9fff8",
+                    fg="#89e8da",
+                    font=("Arial", 18, "bold")
                 )
                 cover.pack(side="left", padx=10)
 
@@ -513,7 +524,15 @@ def open_playlist(root, main_frame, show_home):
                 song_button = tk.Button(
                     song_frame,
                     text=label,
-                    command=lambda i=i: show_song_detail(name, i)
+                    command=lambda i=i: show_song_detail(name, i),
+                    bg="#ffffff",
+                    fg="#0b2f05",
+                    activebackground="#e3f7de",
+                    relief="flat",
+                    bd=0,
+                    font=("Arial", 11, "bold"),
+                    padx=10,
+                    pady=8
                 )
                 song_button.pack(side="left")
 

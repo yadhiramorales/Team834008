@@ -77,14 +77,14 @@ def open_library(root, main_frame, show_home):
     for widget in main_frame.winfo_children():
         widget.destroy()
 
-    library_frame = tk.Frame(main_frame, bg="white")
+    library_frame = tk.Frame(main_frame, bg="#f1ffec")
     library_frame.grid(row=0, column=0, sticky="nsew")
 
     main_frame.grid_rowconfigure(0, weight=1)
     main_frame.grid_columnconfigure(0, weight=1)
 
     # Top navigation bar
-    top_frame = tk.Frame(library_frame)
+    top_frame = tk.Frame(library_frame, bg="#f1ffec")
     top_frame.pack(fill="x", padx=20, pady=10)
 
     # Return to main page
@@ -94,38 +94,52 @@ def open_library(root, main_frame, show_home):
     tk.Button(
         top_frame,
         text="Back",
-        command=go_back
+        command=go_back,
+        bg="#ffffff",
+        fg="#0b2f05",
+        relief="flat",
+        padx=14,
+        pady=8
     ).pack(side="left")
 
     # Page title
     tk.Label(
         library_frame,
         text="Music Library",
-        font=("Arial", 24, "bold")
+        font=("Arial", 24, "bold"),
+        bg="#f1ffec",
+        fg="#0b2f05"
     ).pack(pady=15)
 
     # Search and sort controls
-    controls = tk.Frame(library_frame)
+    controls = tk.Frame(library_frame, bg="#f1ffec")
     controls.pack(fill="x", padx=20, pady=10)
 
     search_text = tk.StringVar()
 
     tk.Label(
         controls,
-        text="Search:"
+        text="Search:",
+        bg="#f1ffec",
+        fg="#0b2f05"
     ).pack(side="left")
 
     tk.Entry(
         controls,
         textvariable=search_text,
-        width=30
+        width=30,
+        bg="#ffffff",
+        fg="#0b2f05",
+        relief="flat"
     ).pack(side="left", padx=5)
 
     sort_choice = tk.StringVar(value="Date Added")
 
     tk.Label(
         controls,
-        text="Sort by:"
+        text="Sort by:",
+        bg="#f1ffec",
+        fg="#0b2f05"
     ).pack(side="left", padx=(20, 5))
 
     tk.OptionMenu(
@@ -139,7 +153,7 @@ def open_library(root, main_frame, show_home):
     ).pack(side="left")
 
     # Music table
-    table_frame = tk.Frame(library_frame)
+    table_frame = tk.Frame(library_frame, bg="#ffffff")
     table_frame.pack(
         fill="both",
         expand=True,
@@ -189,7 +203,9 @@ def open_library(root, main_frame, show_home):
     # Status message
     status = tk.Label(
         library_frame,
-        text=""
+        text="",
+        bg="#f1ffec",
+        fg="#61705f"
     )
 
     status.pack(pady=5)
@@ -414,42 +430,72 @@ def open_library(root, main_frame, show_home):
     tk.Button(
         top_frame,
         text="Add Music",
-        command=add_music
+        command=add_music,
+        bg="#0b2f05",
+        fg="white",
+        relief="flat",
+        padx=14,
+        pady=8
     ).pack(side="right", padx=5)
 
     # Delete Music button
     tk.Button(
         top_frame,
         text="Delete Music",
-        command=delete_music
+        command=delete_music,
+        bg="#ffffff",
+        fg="#0b2f05",
+        relief="flat",
+        padx=14,
+        pady=8
     ).pack(side="right", padx=5)
 
     # Playback controls
-    player_frame = tk.Frame(library_frame)
+    player_frame = tk.Frame(library_frame, bg="#f1ffec")
     player_frame.pack(pady=15)
 
     tk.Button(
         player_frame,
         text="Play",
-        command=play_music
+        command=play_music,
+        bg="#0b2f05",
+        fg="white",
+        relief="flat",
+        padx=14,
+        pady=8
     ).pack(side="left", padx=5)
 
     tk.Button(
         player_frame,
         text="Pause / Resume",
-        command=pause_music
+        command=pause_music,
+        bg="#ffffff",
+        fg="#0b2f05",
+        relief="flat",
+        padx=14,
+        pady=8
     ).pack(side="left", padx=5)
 
     tk.Button(
         player_frame,
         text="Stop",
-        command=stop_music
+        command=stop_music,
+        bg="#ffffff",
+        fg="#0b2f05",
+        relief="flat",
+        padx=14,
+        pady=8
     ).pack(side="left", padx=5)
 
     tk.Button(
         player_frame,
         text="Favorite",
-        command=toggle_favorite
+        command=toggle_favorite,
+        bg="#ffffff",
+        fg="#0b2f05",
+        relief="flat",
+        padx=14,
+        pady=8
     ).pack(side="left", padx=5)
 
     # Play music when double-clicking a song
