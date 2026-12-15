@@ -70,10 +70,10 @@ class MusicApp:
 
         app_name = tk.Label(
             sidebar,
-            text="♪ [Music App Name]",  # TODO: rename to actual app name
+            text="♪ Echo", 
             bg="#0b2f05",
             fg="white",
-            font=("Arial", 20, "bold")  # TODO: also change font style
+            font=("Arial", 20, "bold")  # TODO: change font style
         )
         app_name.pack(pady=(35, 45))
 
