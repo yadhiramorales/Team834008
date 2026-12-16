@@ -3,6 +3,7 @@ from tkinter import messagebox, simpledialog, filedialog
 import json
 import os
 import player
+import library
 
 playlists = {}
 
@@ -223,6 +224,50 @@ def open_playlist(root, main_frame, show_home):
                 selected_file.set(path)
                 file_label.config(text=os.path.basename(path))
 
+        def pick_from_library():
+            library.load_library()
+
+            if not library.songs:
+                messagebox.showinfo(
+                    "Library Empty",
+                    "Add some songs to the Music Library first.",
+                    parent=root
+                )
+                return
+
+            picker = tk.Toplevel(root)
+            picker.title("Choose from Library")
+            picker.geometry("600x400")
+            picker.transient(root)
+            picker.grab_set()
+
+            items = list(library.songs)
+            listbox = tk.Listbox(picker, font=("Arial", 11))
+            listbox.pack(fill="both", expand=True, padx=10, pady=10)
+
+            for song in items:
+                listbox.insert("end", f"{song['title']} — {song['artist']}")
+
+            def choose(event=None):
+                selection = listbox.curselection()
+                if not selection:
+                    return
+
+                song = items[selection[0]]
+                selected_file.set(song["path"])
+                file_label.config(text=os.path.basename(song["path"]))
+
+                title_entry.delete(0, "end")
+                title_entry.insert(0, song["title"])
+
+                artist_entry.delete(0, "end")
+                artist_entry.insert(0, "" if song["artist"] == "Unknown Artist" else song["artist"])
+
+                picker.destroy()
+
+            listbox.bind("<Double-1>", choose)
+            tk.Button(picker, text="Choose", command=choose).pack(pady=(0, 10))
+
         def save_song():
             path = selected_file.get()
             title_text = title_entry.get().strip()
@@ -234,6 +279,12 @@ def open_playlist(root, main_frame, show_home):
                 return
             if title_text == "":
                 messagebox.showwarning("Warning", "Please enter a song title.", parent=root)
+                return
+
+            try:
+                path = library.add_file_to_library(path)["path"]
+            except Exception as error:
+                messagebox.showerror("Can't add song", str(error), parent=root)
                 return
 
             song = {
@@ -284,13 +335,14 @@ def open_playlist(root, main_frame, show_home):
         form.pack(padx=20, pady=10, fill="x")
 
         tk.Label(form, text="add mp4/mp3").grid(row=0, column=0, sticky="w", pady=5)
+        tk.Label(form, text="add mp4/mp3").grid(row=0, column=0, sticky="w", pady=5)
         file_frame = tk.Frame(form)
         file_frame.grid(row=0, column=1, sticky="w", pady=5)
         tk.Button(file_frame, text="Browse...", command=choose_file).pack(side="left")
+        tk.Button(file_frame, text="From Library...", command=pick_from_library).pack(side="left", padx=5)
         file_label = tk.Label(
             file_frame,
-            text=os.path.basename(existing["path"]) if existing["path"] else "No file chosen"
-        )
+            text=os.path.basename(existing["path"]) if existing["path"] else "No file chosen")
         file_label.pack(side="left", padx=10)
 
         tk.Label(form, text="song title").grid(row=1, column=0, sticky="w", pady=5)
