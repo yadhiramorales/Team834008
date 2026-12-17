@@ -4,6 +4,7 @@ import json
 import os
 from mutagen import File
 import player
+import random
 
 
 # Library data
@@ -68,11 +69,66 @@ def get_music_info(path):
         "path": os.path.realpath(path)
     }
 
+PLAYLISTS_FILE = "playlists.json"  # same relative path playlist.py uses
+
+
+def add_file_to_library(path):
+    path = os.path.realpath(path)
+
+    if not path.lower().endswith(player.SUPPORTED):
+        raise ValueError("Only MP3, WAV and OGG files can be added.")
+
+    load_library()
+
+    for song in songs:
+        if song["path"] == path:
+            return song
+
+    song = get_music_info(path)
+    songs.append(song)
+    save_library()
+    return song
+
+
+def import_playlist_songs():
+    load_library()
+
+    if not os.path.exists(PLAYLISTS_FILE):
+        return
+
+    try:
+        with open(PLAYLISTS_FILE, "r", encoding="utf-8") as file:
+            playlist_data = json.load(file)
+    except (json.JSONDecodeError, OSError):
+        return
+
+    known = {song["path"] for song in songs}
+    changed = False
+
+    for entries in playlist_data.values():
+        for entry in entries:
+            path = entry["path"] if isinstance(entry, dict) else entry
+            real = os.path.realpath(path)
+
+            if real in known or not os.path.exists(real):
+                continue
+            if not real.lower().endswith(player.SUPPORTED):
+                continue
+
+            try:
+                songs.append(get_music_info(real))
+                known.add(real)
+                changed = True
+            except Exception:
+                pass
+
+    if changed:
+        save_library()
 
 # Open Music Library page
 def open_library(root, main_frame, show_home):
 
-    load_library()
+    import_playlist_songs()
 
     for widget in main_frame.winfo_children():
         widget.destroy()
@@ -346,12 +402,23 @@ def open_library(root, main_frame, show_home):
         return int(selected[0])
 
     # Play selected music
+    # Play selected music, or a random song if nothing is selected
     def play_music(event=None):
 
-        index = get_selected_index()
-
-        if index is None:
+        if not songs:
             return
+
+        selected = song_table.selection()
+
+        if selected:
+            index = int(selected[0])
+        else:
+            index = random.randrange(len(songs))
+
+            # highlights the random pick so the user can see which song is playing
+            if song_table.exists(str(index)):
+                song_table.selection_set(str(index))
+                song_table.see(str(index))
 
         song = songs[index]
 
@@ -385,6 +452,30 @@ def open_library(root, main_frame, show_home):
     def stop_music():
         player.stop()
         status.config(text="Stopped")
+
+    def skip_music():
+
+        if not songs:
+            return
+
+        current = next(
+            (i for i, song in enumerate(songs) if song["path"] == player.current_path),
+            None
+        )
+
+        next_index = 0 if current is None else (current + 1) % len(songs)
+        song = songs[next_index]
+
+        try:
+            player.play(song["path"])
+            status.config(text=f"Playing: {song['title']}")
+
+            if song_table.exists(str(next_index)):
+                song_table.selection_set(str(next_index))
+                song_table.see(str(next_index))
+
+        except Exception as error:
+            messagebox.showerror("Playback Error", str(error))
 
     # Remove selected song from library
     def delete_music():
@@ -480,6 +571,17 @@ def open_library(root, main_frame, show_home):
         player_frame,
         text="Stop",
         command=stop_music,
+        bg="#ffffff",
+        fg="#0b2f05",
+        relief="flat",
+        padx=14,
+        pady=8
+    ).pack(side="left", padx=5)
+
+    tk.Button(
+        player_frame,
+        text="Skip",
+        command=skip_music,
         bg="#ffffff",
         fg="#0b2f05",
         relief="flat",

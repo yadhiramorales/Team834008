@@ -1,4 +1,6 @@
 import tkinter as tk
+import random
+import library
 from tkinter import ttk
 
 from playlist import open_playlist
@@ -11,8 +13,18 @@ class MusicApp:
         self.root.title("Music App")
         self.root.geometry("1100x750")
         self.root.minsize(800, 600)
-
         self.setup_styles()
+
+        library.load_library()
+
+        all_songs = list(library.songs)
+        random.shuffle(all_songs)
+        self.suggested_songs = all_songs[:6]
+
+        favorites = [song for song in library.songs if song.get("favorite")]
+        random.shuffle(favorites)
+        self.favorite_songs = favorites[:3]
+
         self.build_layout()
 
     def setup_styles(self):
@@ -162,14 +174,12 @@ class MusicApp:
 
         for row in range(3):
             for column in range(2):
-                number = row * 2 + column + 1
-                self.make_card(
-                    suggestions,
-                    f"Suggestion {number}",
-                    row,
-                    column,
-                    padding=14
-                )
+                index = row * 2 + column
+                song = self.suggested_songs[index] if index < len(self.suggested_songs) else None
+                self.make_card(suggestions, song, row, column, padding=14)
+
+        for row in range(3):
+            suggestions.rowconfigure(row, weight=1, uniform="rows")
 
         # Favorites section
         favorites = ttk.Frame(content, style="Main.TFrame")
@@ -181,25 +191,22 @@ class MusicApp:
         )
 
         favorites.rowconfigure((0, 1, 2), weight=1)
+        for row in range(3):
+            favorites.rowconfigure(row, weight=1, uniform="rows")
 
         for row in range(3):
-            self.make_card(
-                favorites,
-                f"Favorite {row + 1}",
-                row,
-                0,
-                padding=14
-            )
+            song = self.favorite_songs[row] if row < len(self.favorite_songs) else None
+            self.make_card(favorites, song, row, 0, padding=14)
 
-    def make_card(self, parent, title, row, column, padding=8):
+    def make_card(self, parent, song, row, column, padding=8):
         card = ttk.Frame(parent, style="Card.TFrame")
         card.grid(
-            row=row,
-            column=column,
-            sticky="nsew",
-            padx=padding,
-            pady=padding
-        )
+        row=row,
+        column=column,
+        sticky="nsew",
+        padx=padding,
+        pady=padding
+    )
 
         card.columnconfigure(0, weight=1)
         card.rowconfigure(1, weight=1)
@@ -207,7 +214,7 @@ class MusicApp:
         # Placeholder for album art
         album_art = tk.Label(
             card,
-            text="♪",
+            text="♪" if song else "",
             bg="#ffffff",
             fg="#89e8da",
             font=("Arial", 36, "bold")
@@ -220,9 +227,12 @@ class MusicApp:
             pady=(12, 8)
         )
 
+        if song is None:
+            return
+
         ttk.Label(
             card,
-            text=title,
+            text=f"{song['title']}\n{song['artist']}",
             style="CardTitle.TLabel"
         ).grid(
             row=1,
