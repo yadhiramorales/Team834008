@@ -115,6 +115,7 @@ https://github.com/yadhiramorales/Team834008
 - Make playlists dynamic, such as someone being able to listen to their playlist via the computer and also through their mobile device.
 - Make algorithm or use API data to update 'Suggestions' on Home page depending on music in the Music Library.
 - Add more playlist options such as shuffle, and filtering playlists by Favorited songs.
+- Add mp4 compatability, and possibly other audio types as well.
 
 
 #### CST 205, 16 Dec 2026
