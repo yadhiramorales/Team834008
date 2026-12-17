@@ -105,3 +105,17 @@ sudo apt install python3-tk
 ### A song will not play
 
 Confirm that the file still exists at its saved location and that it uses MP3, WAV, or OGG format. Also make sure the audio file is not currently unavailable or moved.
+
+## GitHub Repository
+https://github.com/yadhiramorales/Team834008
+
+## Future Work
+- Add custom album artwork and playlist cover images.
+- Connect app to a music API such as iTunes or Spotify.
+- Make playlists dynamic, such as someone being able to listen to their playlist via the computer and also through their mobile device.
+- Make algorithm or use API data to update 'Suggestions' on Home page depending on music in the Music Library.
+- Add more playlist options such as shuffle, and filtering playlists by Favorited songs.
+
+
+#### CST 205, 16 Dec 2026
+#### Yadhira Morales, Jake Walton, Sungmin Park, Eraclio Vargas
